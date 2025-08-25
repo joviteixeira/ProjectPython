@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package sharedresource;
+
+// O serviço do Coordenador
+service Coordinator {
+  // Chamada para um nó se registrar no sistema
+  rpc RegisterNode(NodeInfo) returns (Response) {}
+  // Chamada para solicitar acesso à seção crítica
+  rpc RequestAccess(AccessRequest) returns (Response) {}
+  // Chamada para liberar o acesso e enviar a atualização
+  rpc ReleaseAccess(UpdateRequest) returns (Response) {}
+  // Chamada do Coordenador para iniciar um checkpoint
+  rpc InitiateCheckpoint(CheckpointRequest) returns (Response) {}
+}
+
+// O serviço de um Nó
+service Node {
+  // Chamada do Coordenador para replicar um dado
+  rpc ReplicateUpdate(UpdateRequest) returns (Response) {}
+  // Chamada do Coordenador para que o nó salve seu estado
+  rpc SaveState(CheckpointRequest) returns (Response) {}
+}
+
+// --- Mensagens ---
+
+message NodeInfo {
+  string node_id = 1;
+  string address = 2;
+}
+
+message AccessRequest {
+  string node_id = 1;
+  int64 lamport_time = 2;
+}
+
+message UpdateRequest {
+  string node_id = 1;
+  string updated_data = 2; // O conteúdo atualizado do recurso
+  int64 lamport_time = 3;
+}
+
+message CheckpointRequest {
+  int64 checkpoint_id = 1;
+}
+
+message Response {
+  string message = 1;
+  bool success = 2;
+}
